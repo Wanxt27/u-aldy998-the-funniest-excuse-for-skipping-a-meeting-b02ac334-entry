@@ -1,7 +1,7 @@
 // The Funniest Excuse for Skipping a Meeting
 // Writes a single-line excuse to /output/entry.txt.
 // Gate: UTF-8 text, 1-140 characters, exactly one line, not only whitespace.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const LINE =
@@ -26,4 +26,10 @@ function checkGate(line: string): void {
 checkGate(LINE);
 mkdirSync(OUT_DIR, { recursive: true });
 writeFileSync(OUT_FILE, LINE + "\n", "utf8");
+// Verify the write round-trips: what is on disk must be exactly the line
+// plus its trailing newline, so a partial or altered write fails loudly.
+const written = readFileSync(OUT_FILE, "utf8");
+if (written !== LINE + "\n") {
+  throw new Error("gate failed: written output does not match the line");
+}
 console.log(`wrote ${OUT_FILE} (${[...LINE].length} chars)`);
